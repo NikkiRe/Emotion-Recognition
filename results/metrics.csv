@@ -1,0 +1,4 @@
+model,accuracy,accuracy_std,macro_f1,macro_f1_std
+CLIP zero-shot,0.9659,,0.9649,
+ResNet-50 + LogReg,0.7158,0.0183,0.7096,0.0185
+CLIP + LogReg,0.9544,0.0263,0.9542,0.0272

@@ -1,60 +1,38 @@
 # Emotion Recognition
 
-Classification of emotional states from facial images using deep learning.
+Классификация изображений по трём эмоциям: angry, happy, sad. В наборе 264 изображения после очистки: фотографии людей, сцены, рисунки и смайлы.
 
-## Overview
+[Ноутбук](emotion_recognition.ipynb) · [Метрики](results/metrics.csv)
 
-This project implements emotion recognition from images using two main approaches:
+## Подход
 
-1. **Custom CNN** - Convolutional Neural Network with hyperparameter optimization
-2. **Transfer Learning** - VGG16 with baseline and fine-tuning configurations
+Предобученные модели заморожены, признаки изображений считаются один раз. Сравниваются:
 
-## Dataset
+- признаки ResNet-50 (ImageNet) + логистическая регрессия;
+- zero-shot CLIP ViT-L/14: класс выбирается по сходству изображения с текстовыми описаниями эмоций, без обучения;
+- признаки CLIP ViT-L/14 + логистическая регрессия.
 
-- **Classes:** Angry, Happy, Sad
-- **Images:** ~200+ per class
-- **Split:** Train (72%), Validation (18%), Test (10%)
+Оценка — stratified 5-fold CV по всему набору. Коэффициент регуляризации подбирается внутренней CV на обучающей части каждого fold. Файл, лежавший сразу в двух классах, исключён.
 
-## Results
+## Результаты
 
-| Model | Test Accuracy |
-|--------|---------------|
-| VGG16 Fine-tuning | **97.79%** |
-| VGG16 Baseline | ~96-97% |
-| Best CNN | ~94-96% |
+| Модель | Accuracy | Macro-F1 |
+|---|---|---|
+| ResNet-50 + LogReg | 0,716 ± 0,018 | 0,710 |
+| CLIP zero-shot | 0,966 | 0,965 |
+| CLIP + LogReg | 0,954 ± 0,026 | 0,954 |
 
-## Requirements
+![Матрица ошибок CLIP + LogReg](results/confusion_matrix.png)
 
-- Python 3.9+
-- TensorFlow 2.15+
-- scikit-learn, pandas, numpy, matplotlib, seaborn
+Признаки ImageNet описывают объекты, а не эмоции, поэтому ResNet-50 заметно уступает. Часть ошибок CLIP приходится на спорную разметку. Набор маленький, на изображениях из других источников качество может отличаться.
 
-## Installation
+## Запуск
 
 ```bash
-pip install tensorflow scikit-learn pandas numpy matplotlib seaborn
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+jupyter lab emotion_recognition.ipynb
 ```
 
-## Usage
-
-Run the Jupyter notebook:
-
-```bash
-jupyter notebook emotion_recognition_lab_clean.ipynb
-```
-
-## Files
-
-- `emotion_recognition_lab_clean.ipynb` - Main notebook with all experiments
-- `lab_report.tex` - LaTeX report for academic submission
-- `cnn_results.csv` - Results of all CNN experiments
-- `lab_report.md` - Generated markdown report
-
-## Authors
-
-- Lab work for Neural Technologies course
-- Moscow State Technical University (Bauman)
-
-## License
-
-Educational purposes only.
+Веса ResNet-50 и CLIP (около 1,7 ГБ) скачиваются при первом запуске. Используется GPU (CUDA или Apple MPS), если он доступен, иначе CPU.
